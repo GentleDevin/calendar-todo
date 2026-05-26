@@ -9,7 +9,7 @@ interface CalendarDayProps {
   todos: TodoItem[];
   isCurrentMonth: boolean;
   isToday: boolean;
-  onAddTodo: (date: string) => void;
+  onAddTodo: (date: string, x?: number, y?: number) => void;
   onRemoveTodo: (id: string) => void;
   onToggleTodo: (id: string) => void;
   onSelectDate: (date: string) => void;
@@ -51,12 +51,19 @@ export const CalendarDay: React.FC<CalendarDayProps> = ({
       onClick={() => onSelectDate(dateString)}
       onContextMenu={(e) => {
         e.preventDefault();
-        onAddTodo(dateString);
+        onAddTodo(dateString, e.clientX, e.clientY);
       }}
     >
       {/* 日期和节气/假期信息 */}
       <div className="mb-2">
-        <div className="text-lg font-bold text-gray-800">{dayNum}</div>
+        <div className="flex items-center gap-2">
+          <div className="text-lg font-bold text-gray-800">{dayNum}</div>
+          {isToday && (
+            <span className="text-xs bg-red-500 text-white px-2 py-0.5 rounded-full font-semibold">
+              今天
+            </span>
+          )}
+        </div>
         <div className="text-xs text-purple-600 mt-1">{dateInfo.lunar}</div>
 
         {dateInfo.holiday && (
@@ -127,12 +134,12 @@ export const CalendarDay: React.FC<CalendarDayProps> = ({
         }}
         onContextMenu={(e) => {
           e.preventDefault();
-          onAddTodo(dateString);
+          onAddTodo(dateString, e.clientX, e.clientY);
         }}
+        title="右键新建日程"
         className="w-full flex items-center justify-center gap-1 text-xs py-1 text-blue-600 hover:bg-blue-100 rounded transition-colors"
       >
         <FiPlus className="w-3 h-3" />
-        右键添加
       </button>
     </div>
   );

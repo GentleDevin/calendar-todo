@@ -18,6 +18,7 @@ export const Calendar: React.FC = () => {
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [modalPosition, setModalPosition] = useState<{ x: number; y: number } | null>(null);
 
   const { addTodo, removeTodo, toggleTodo, getTodosByDate } = useTodoStore();
 
@@ -46,12 +47,14 @@ export const Calendar: React.FC = () => {
   const handleToday = () => {
     setCurrentYear(today.getFullYear());
     setCurrentMonth(today.getMonth());
+    setSelectedDate(formatDateToString(today));
   };
 
-  // 处理添加待办
-  const handleAddTodo = (dateString: string) => {
+  // 处理添加待办，支持右键传入屏幕坐标用于弹出定位
+  const handleAddTodo = (dateString: string, x?: number, y?: number) => {
     setSelectedDate(dateString);
     setShowModal(true);
+    setModalPosition(x != null && y != null ? { x, y } : null);
   };
 
   // 处理提交待办
@@ -180,7 +183,7 @@ export const Calendar: React.FC = () => {
           <div className="bg-white rounded-lg shadow-md p-4">
             <h3 className="font-bold text-gray-800 mb-2">📝 待办管理</h3>
             <ul className="text-sm text-gray-600 space-y-1">
-              <li>➕ 右键日期添加待办</li>
+              <li>右键日期添加待办</li>
               <li>✓ 点击复选框完成待办</li>
               <li>🗑️ 删除不需要的待办</li>
               <li>📊 支持优先级设置</li>
@@ -203,9 +206,12 @@ export const Calendar: React.FC = () => {
       <TodoModal
         date={selectedDate || ''}
         isOpen={showModal}
+        mode={modalPosition ? 'popover' : 'modal'}
+        position={modalPosition}
         onClose={() => {
           setShowModal(false);
           setSelectedDate(null);
+          setModalPosition(null);
         }}
         onSubmit={handleSubmitTodo}
         existingTodos={selectedTodos}

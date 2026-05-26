@@ -8,6 +8,9 @@ interface TodoModalProps {
   onClose: () => void;
   onSubmit: (todo: Partial<TodoItem>) => void;
   existingTodos: TodoItem[];
+  // 当 mode 为 'popover' 时，position 用于在屏幕坐标定位弹出窗口
+  mode?: 'modal' | 'popover';
+  position?: { x: number; y: number } | null;
 }
 
 export const TodoModal: React.FC<TodoModalProps> = ({
@@ -16,6 +19,8 @@ export const TodoModal: React.FC<TodoModalProps> = ({
   onClose,
   onSubmit,
   existingTodos,
+  mode = 'modal',
+  position = null,
 }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -40,6 +45,62 @@ export const TodoModal: React.FC<TodoModalProps> = ({
 
   if (!isOpen) return null;
 
+  // Popover 模式：小型无遮罩的浮动窗口，定位在 position 附近
+  if (mode === 'popover' && position) {
+    const style: React.CSSProperties = {
+      position: 'fixed',
+      left: position.x + 8,
+      top: position.y + 8,
+      zIndex: 60,
+      minWidth: 260,
+      maxWidth: 360,
+    };
+
+    return (
+      <div style={style} className="bg-white rounded-lg shadow-lg overflow-hidden">
+        <div className="p-3 border-b border-gray-200">
+          <h3 className="text-sm font-semibold">新建日程</h3>
+          <div className="text-xs text-gray-500">{new Date(date).toLocaleDateString('zh-CN')}</div>
+        </div>
+        <div className="p-3">
+          {/* 现有待办 简化显示 */}
+          {existingTodos.length > 0 && (
+            <div className="mb-2 text-xs text-gray-600">
+              已有 {existingTodos.length} 项日程
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-2">
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="新增日程..."
+              className="w-full px-2 py-1 border border-gray-300 rounded text-sm"
+              autoFocus
+            />
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex-1 px-2 py-1 border border-gray-300 rounded text-sm text-gray-700"
+              >
+                取消
+              </button>
+              <button
+                type="submit"
+                className="flex-1 px-2 py-1 bg-blue-500 text-white rounded text-sm"
+              >
+                添加
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  // 默认 modal 模式（居中大窗口）
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
