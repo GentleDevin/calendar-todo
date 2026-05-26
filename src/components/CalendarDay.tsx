@@ -122,25 +122,12 @@ export const CalendarDay: React.FC<CalendarDayProps> = ({
         ))}
         {todos.length > 2 && (
           <div className="text-xs text-gray-500">
-            +{todos.length - 2} 更多
+            {todos.length - 2} 更多
           </div>
         )}
       </div>
 
-      {/* 添加按钮 */}
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-        }}
-        onContextMenu={(e) => {
-          e.preventDefault();
-          onAddTodo(dateString, e.clientX, e.clientY);
-        }}
-        title="右键新建日程"
-        className="w-full flex items-center justify-center gap-1 text-xs py-1 text-blue-600 hover:bg-blue-100 rounded transition-colors"
-      >
-        <FiPlus className="w-3 h-3" />
-      </button>
+      {/* 右键已在外层容器处理，移除底部加号按钮以清爽显示 */}
     </div>
   );
 };
