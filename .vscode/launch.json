@@ -1,0 +1,28 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "启动开发服务器",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/node_modules/.bin/vite",
+      "args": [],
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "在浏览器中调试",
+      "type": "chrome",
+      "request": "attach",
+      "port": 9222,
+      "pathMapping": {
+        "/": "${workspaceRoot}",
+        "/src": "${workspaceRoot}/src"
+      },
+      "urlFilter": "http://localhost:5173/*",
+      "sourceMaps": true,
+      "preLaunchTask": "启动Vite开发服务器"
+    }
+  ],
+  "compounds": []
+}
